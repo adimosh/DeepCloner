@@ -151,10 +151,24 @@ for how the generated code works, its requirements and limitations.
   read-only objects with mutable clones, caching/snapshotting data against mutation
   by other code, and fast light copies via shallow cloning.
 
+## Further documentation
+
+- [How the source generators work](doc/deepcloningsourcegenerators.md) —
+  developer documentation for `DeepCloneableGenerator` and
+  `ShallowCloneableGenerator`: candidate discovery, generated-vs-user implementation
+  provenance, the generated deep/shallow clone code, limitations, and how to extend
+  or test the generators.
+- [How the cloning extensions work](doc/deepcloningextensions.md) — developer
+  documentation for the runtime: expression-tree cloners, caching, cycle tracking,
+  the safe-types catalog, array/tuple handling, and clone-to semantics.
+- [DeepCloner.Core README](DeepCloner.Core/README.md) and
+  [DeepCloner.Core.SourceGenerator README](DeepCloner.Core.SourceGenerator/README.md)
+  — end-user documentation shipped in the NuGet packages.
+
 ## Author
 
 Created and maintained by **Adrian Mos** ([@adimosh](https://github.com/adimosh/)) —
-Mos A Adrian PFA / IX Libraries.
+[Mos A Adrian PFA](https://pfa.adrianmos.eu/) / IX Libraries.
 
 ## License
 
