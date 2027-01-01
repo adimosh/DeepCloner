@@ -26,7 +26,7 @@ internal static class ReflectionHelper
 
     public static FieldInfo? GetPrivateField(this Type t, string fieldName) => t.GetField(fieldName, BindingFlags.NonPublic | BindingFlags.Instance);
 
-    public static bool IsSubclassOfTypeByName(this Type t, string typeName)
+    public static bool IsSubclassOfTypeByName(this Type? t, string typeName)
     {
         while (t != null)
         {

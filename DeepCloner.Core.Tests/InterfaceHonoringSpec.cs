@@ -220,11 +220,11 @@ public class InterfaceHonoringSpec
         public ShallowCustom? Shallow;
         public GenericBox<int>? Box;
         public CustomCloneable?[]? Customs;
-        public CustomCloneable?[,] Customs2D;
+        public CustomCloneable?[,]? Customs2D;
         public Array? AbstractArray;
         public CustomStruct[]? Structs;
         public SafeCustomStruct[]? SafeStructs;
-        public SafeCustomStruct[,] SafeStructs2D;
+        public SafeCustomStruct[,]? SafeStructs2D;
     }
 
     public class ReadonlyHolder
@@ -562,7 +562,7 @@ public class InterfaceHonoringSpec
         Assert.That(SafeCustomStruct.Calls, Is.EqualTo(3), "1-D and 2-D safe struct elements are honored, not copied as-is");
         Assert.That(clone.SafeStruct.X, Is.EqualTo(1000));
         Assert.That(clone.SafeStructs![0].X, Is.EqualTo(1003));
-        Assert.That(clone.SafeStructs2D[0, 0].X, Is.EqualTo(1004));
+        Assert.That(clone.SafeStructs2D![0, 0].X, Is.EqualTo(1004));
     }
 
     [Test]
@@ -685,15 +685,13 @@ public class InterfaceHonoringSpec
         sourceArray.SetValue(new CustomCloneable { X = 1 }, 1);
         sourceArray.SetValue(new CustomCloneable { X = 2 }, 2);
         var source = new AbstractArrayHolder { Items = sourceArray };
-        var target = new AbstractArrayHolder
-        {
-            Items = Array.CreateInstance(typeof(CustomCloneable), new[] { 2 }, new[] { 1 }),
-        };
+        var targetArray = Array.CreateInstance(typeof(CustomCloneable), new[] { 2 }, new[] { 1 });
+        var target = new AbstractArrayHolder { Items = targetArray };
 
         source.DeepCloneTo(target);
 
         Assert.That(CustomCloneable.Calls, Is.EqualTo(2));
-        Assert.That(target.Items, Is.SameAs(target.Items));
+        Assert.That(target.Items, Is.Not.SameAs(targetArray), "clone-to of an array field replaces it with the cloned array (only top-level array clone-to copies in place)");
         Assert.That(((CustomCloneable)target.Items!.GetValue(1)!).X, Is.EqualTo(1001));
         Assert.That(((CustomCloneable)target.Items.GetValue(2)!).X, Is.EqualTo(1002));
     }
