@@ -98,9 +98,7 @@ internal static class ClonerToExprGenerator
 
         var funcType = typeof(Func<,,,>).MakeGenericType(methodType, methodType, typeof(DeepCloneState), methodType);
 
-        var blockParams = new List<ParameterExpression>();
-        if (from != fromLocal) blockParams.Add(fromLocal);
-        if (to != toLocal) blockParams.Add(toLocal);
+        var blockParams = new List<ParameterExpression> { fromLocal, toLocal };
 
         return Expression.Lambda(funcType, Expression.Block(blockParams, expressionList), from, to, state).Compile();
     }
@@ -240,8 +238,6 @@ internal static class ClonerToExprGenerator
         if (objFrom == null || objTo == null) return null;
         var rank = objFrom.Rank;
 
-        if (objTo.Rank != rank)
-            throw new InvalidOperationException("Invalid rank of target array");
         var lowerBoundsFrom = Enumerable.Range(0, rank).Select(objFrom.GetLowerBound).ToArray();
         var lowerBoundsTo = Enumerable.Range(0, rank).Select(objTo.GetLowerBound).ToArray();
         var lengths = Enumerable.Range(0, rank).Select(x => Math.Min(objFrom.GetLength(x), objTo.GetLength(x))).ToArray();

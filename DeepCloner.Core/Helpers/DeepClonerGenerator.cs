@@ -109,14 +109,9 @@ internal static class DeepClonerGenerator
         if (InterfaceCloneDispatch.TryDeepClone(obj, out var honored))
             return honored;
 
-        // no loops, no nulls, no inheritance
-        var cloner = GetClonerForValueType<T>();
-
-        // safe ojbect
-        if (cloner == null)
-            return obj;
-
-        return cloner(obj, state);
+        // no loops, no nulls, no inheritance; the cached struct cloner is never null
+        // (GenerateCloner only returns null for safe reference types cloned as object)
+        return GetClonerForValueType<T>()(obj, state);
     }
 
     // when we can't use code generation, we can use these methods
@@ -284,7 +279,6 @@ internal static class DeepClonerGenerator
         var cloner = (Func<object, object, DeepCloneState, object>)(isDeep
             ? DeepClonerCache.GetOrAddDeepClassTo(type, t => ClonerToExprGenerator.GenerateClonerInternal(t, true))
             : DeepClonerCache.GetOrAddShallowClassTo(type, t => ClonerToExprGenerator.GenerateClonerInternal(t, false)));
-        if (cloner == null) return objTo;
         return cloner(objFrom, objTo, new DeepCloneState());
     }
 }

@@ -12,8 +12,6 @@ internal static class DeepClonerCache
 
     private static readonly ConcurrentDictionary<Type, object> _structAsObjectCache = new();
 
-    private static readonly ConcurrentDictionary<Tuple<Type, Type>, object> _typeConvertCache = new();
-
     public static object GetOrAddClass<T>(Type type, Func<Type, T> adder)
     {
         // return _typeCache.GetOrAdd(type, x => adder(x));
@@ -72,8 +70,6 @@ internal static class DeepClonerCache
         return value;
     }
 
-    public static T GetOrAddConvertor<T>(Type from, Type to, Func<Type, Type, T> adder) => (T)_typeConvertCache.GetOrAdd(new(from, to), (tuple) => adder(tuple.Item1, tuple.Item2));
-
     /// <summary>
     /// This method can be used when we switch between safe / unsafe variants (for testing)
     /// </summary>
@@ -83,6 +79,5 @@ internal static class DeepClonerCache
         _typeCacheDeepTo.Clear();
         _typeCacheShallowTo.Clear();
         _structAsObjectCache.Clear();
-        _typeConvertCache.Clear();
     }
 }

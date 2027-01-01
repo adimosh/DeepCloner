@@ -255,6 +255,19 @@ public class InterfaceHonoringSpec
         public Array? Items;
     }
 
+    public class DelegatingWithAbstractArray : IDeepCloneable<DelegatingWithAbstractArray>
+    {
+        public static int Calls;
+
+        public Array? Items;
+
+        public DelegatingWithAbstractArray DeepClone()
+        {
+            Calls++;
+            return DeepClonerExtensions.DeepClone(this);
+        }
+    }
+
     public class ShallowHolder : IShallowCloneable<ShallowHolder>
     {
         public CustomCloneable? Custom;
@@ -339,6 +352,23 @@ public class InterfaceHonoringSpec
         Assert.That(clone.Child, Is.Not.SameAs(original.Child));
         Assert.That(SafeCustomStruct.Calls, Is.EqualTo(1), "honored even though the struct is otherwise safe");
         Assert.That(safeClone.X, Is.EqualTo(1005));
+    }
+
+    [Test]
+    public void RootDeepClone_DelegatingWithAbstractArraySelfReference_GuardFallsBackInsideArray()
+    {
+        DelegatingWithAbstractArray.Calls = 0;
+        var original = new DelegatingWithAbstractArray();
+        var items = Array.CreateInstance(typeof(DelegatingWithAbstractArray), new[] { 1 }, new[] { 1 });
+        items.SetValue(original, 1);
+        original.Items = items;
+
+        var clone = DeepClonerExtensions.DeepClone(original);
+
+        Assert.That(DelegatingWithAbstractArray.Calls, Is.EqualTo(1), "abstract-array element honoring must decline while the outer honored call is in progress");
+        Assert.That(clone, Is.Not.SameAs(original));
+        Assert.That(clone.Items, Is.Not.SameAs(items));
+        Assert.That(clone.Items!.GetValue(1), Is.SameAs(clone), "self-reference through the abstract array preserved by the structural fallback");
     }
 
     [Test]

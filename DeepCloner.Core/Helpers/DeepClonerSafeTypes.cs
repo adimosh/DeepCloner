@@ -108,12 +108,6 @@ internal static class DeepClonerSafeTypes
             return true;
         }
 
-        if (type.FullName.StartsWith("System.Reflection.") && Equals(type.GetTypeInfo().Assembly, typeof(PropertyInfo).GetTypeInfo().Assembly))
-        {
-            KnownTypes.TryAdd(type, true);
-            return true;
-        }
-
         if (type.IsSubclassOfTypeByName("CriticalFinalizerObject"))
         {
             KnownTypes.TryAdd(type, true);

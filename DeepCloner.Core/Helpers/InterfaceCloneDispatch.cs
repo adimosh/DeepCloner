@@ -26,7 +26,7 @@ internal static class InterfaceCloneDispatch
     {
         internal static readonly ReferenceEqualityComparer Instance = new();
 
-        public bool Equals(object? x, object? y) => ReferenceEquals(x, y);
+        public new bool Equals(object? x, object? y) => ReferenceEquals(x, y);
 
         public int GetHashCode(object obj) => RuntimeHelpers.GetHashCode(obj);
     }
